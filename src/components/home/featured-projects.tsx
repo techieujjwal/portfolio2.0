@@ -1,240 +1,491 @@
 "use client";
 
-import { useRef, useLayoutEffect, useState, useCallback, useEffect } from "react";
-import { motion } from "framer-motion";
-import Link from "next/link";
+import { useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Code2, Github } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { projects as allProjects } from "@/data/projects";
-import { LiquidImage } from "@/components/animations";
+import Link from "next/link";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { projects, type Project } from "@/data/projects";
+import { EASE_OUT_EXPO } from "@/lib/motion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
-const BG = "#1C1B1A";
+const EXHIBITION_IDS = ["drishti", "syncverse", "portfolio-v2"] as const;
 
-export function FeaturedProjects() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [topOffsets, setTopOffsets] = useState<number[]>(allProjects.map(() => 0));
+function FourPointStar({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" />
+    </svg>
+  );
+}
 
-  const recalcOffsets = useCallback(() => {
-    const offsets: number[] = [];
-    let cumulative = 0;
-    rowRefs.current.forEach((el) => {
-      offsets.push(cumulative);
-      if (el) {
-        cumulative += el.getBoundingClientRect().height;
-      }
-    });
-    setTopOffsets(offsets);
-  }, []);
+function EightPointBurst({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="square"
+      className={className}
+    >
+      <line x1="12" y1="1.5" x2="12" y2="22.5" />
+      <line x1="1.5" y1="12" x2="22.5" y2="12" />
+      <line x1="4.6" y1="4.6" x2="19.4" y2="19.4" />
+      <line x1="19.4" y1="4.6" x2="4.6" y2="19.4" />
+    </svg>
+  );
+}
 
-  useLayoutEffect(() => {
-    recalcOffsets();
-    window.addEventListener("resize", recalcOffsets);
-    return () => window.removeEventListener("resize", recalcOffsets);
-  }, [recalcOffsets]);
+function ProjectActionLinks({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Link
+        href={`/projects/${project.id}`}
+        className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-[12px] font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span>Case Study</span>
+        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+      </Link>
 
-  useEffect(() => {
-    const timer = setTimeout(recalcOffsets, 500);
-    return () => clearTimeout(timer);
-  }, [recalcOffsets]);
+      {project.demoUrl ? (
+        <Link
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-surface px-5 text-[12px] font-medium text-foreground transition-colors duration-200 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <span>{project.demoLabel ?? "Live site"}</span>
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+      ) : null}
+
+      {project.githubUrl ? (
+        <Link
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-surface px-5 text-[12px] font-medium text-foreground transition-colors duration-200 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Github className="h-3.5 w-3.5 text-muted-foreground" />
+          <span>Source</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+function ProjectAccordion({ project }: { project: Project }) {
+  return (
+    <Accordion type="single" collapsible className="mt-6">
+      <AccordionItem value={project.id} className="border-t border-border pt-3">
+        <AccordionTrigger className="w-full justify-between py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground">
+          Architecture &amp; contributions
+        </AccordionTrigger>
+        <AccordionContent className="pt-4">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <h4 className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+                Architecture
+              </h4>
+              <ul className="mt-2.5 space-y-2">
+                {project.architecture.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+                Contributions
+              </h4>
+              <ul className="mt-2.5 space-y-2">
+                {project.contributions.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-border-strong" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+function PreviewFrame({
+  project,
+  accentTop = false,
+}: {
+  project: Project;
+  accentTop?: boolean;
+}) {
+  const href = project.demoUrl ?? project.githubUrl ?? "#";
+  const external = href.startsWith("http");
 
   return (
-    <>
-      <style>{`
-        .proj-card {
-          position: sticky;
-          background: ${BG};
-        }
-        .proj-header-row {
-          display: grid;
-          grid-template-columns: 80px 1fr;
-          align-items: center;
-          gap: 1.5rem;
-          padding: 1.5rem 0;
-          background: ${BG};
-          border-top: 1px solid rgba(255, 255, 255, 0.1);
-          box-sizing: border-box;
-        }
-        .proj-num {
-          font-family: monospace;
-          font-weight: 800;
-          font-size: 1.5rem;
-          color: rgba(255, 255, 255, 0.4);
-          line-height: 1;
-        }
-        .proj-title {
-          font-weight: 700;
-          font-size: 1.8rem;
-          color: #EDEDED;
-          letter-spacing: -0.02em;
-          line-height: 1.2;
-          margin: 0;
-        }
-        .proj-body {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 2rem;
-          padding: 2rem 0 4rem;
-          background: ${BG};
-        }
-        @media (min-width: 768px) {
-          .proj-header-row {
-            grid-template-columns: 120px 1fr;
-            padding: 2rem 0;
-          }
-          .proj-num {
-            font-size: 2rem;
-          }
-          .proj-title {
-            font-size: 2.5rem;
-          }
-          .proj-body {
-            grid-template-columns: 1.1fr 0.9fr;
-          }
-        }
-      `}</style>
+    <div
+      className={`group overflow-hidden border border-border-strong bg-surface transition-colors duration-200 hover:border-accent ${
+        accentTop ? "border-t-2 border-t-accent" : ""
+      }`}
+      data-cursor-label={project.demoUrl ? "View" : "Code"}
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-[#141413] px-4 py-2.5">
+        <span className="truncate font-mono text-[10px] tracking-[0.06em] text-muted-foreground">
+          {project.domainLabel ?? project.meta}
+        </span>
+        <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.18em] text-subtle">
+          {project.category}
+        </span>
+      </div>
 
-      <section
-        ref={containerRef}
-        id="projects"
-        className="w-full text-white relative z-10 py-24 md:py-32 px-6 md:px-12 rounded-t-[2.5rem] mt-[-2rem]"
-        style={{ background: BG }}
+      <Link
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+        aria-label={`Open ${project.shortTitle}`}
+        className="relative block aspect-[2/1] overflow-hidden bg-surface-2"
       >
-        <div className="max-w-6xl mx-auto flex flex-col">
-          {/* Section Header */}
-          <div className="flex flex-col items-start gap-4 mb-20 relative z-20">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-white" />
-              <span className="font-mono text-zinc-400">Selected Work</span>
-            </motion.div>
+        <Image
+          src={project.image}
+          alt={project.imageAlt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 62vw"
+          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+        />
+        <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-background text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
+      </Link>
+    </div>
+  );
+}
 
-            <h2 className="text-4xl md:text-6xl font-black tracking-tight uppercase text-white">
-              Featured <span className="text-zinc-500">Projects</span>
-            </h2>
-            <p className="max-w-xl text-zinc-400 text-sm md:text-base">
-              A curated showcase of engineering builds, full-stack applications, and interactive digital interfaces.
-            </p>
-          </div>
+/* 01 — Dominant Lead Exhibition */
+function DrishtiExhibition({
+  project,
+  reduced,
+}: {
+  project: Project;
+  reduced: boolean;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(stageRef, { once: true, amount: 0.12 });
 
-          {/* Stacking Projects Cards Deck */}
-          <div className="relative flex flex-col w-full mt-8">
-            {allProjects.map((project, index) => {
-              const formattedNum = `0${index + 1}`;
-              
-              return (
-                <div
-                  key={project.id}
-                  className="proj-card w-full"
-                  style={{
-                    top: `${topOffsets[index]}px`,
-                    zIndex: 10 + index,
-                  }}
-                >
-                  <div
-                    ref={(el) => {
-                      rowRefs.current[index] = el;
-                    }}
-                    className="proj-header-row"
-                  >
-                    <span className="proj-num">{formattedNum}</span>
-                    <h3 className="proj-title uppercase">{project.title}</h3>
-                  </div>
-
-                  <div className="proj-body border-b border-white/10">
-                    {/* Left Column: Image */}
-                    <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-white/10 bg-[#0A0A0A] group shadow-2xl">
-                      {project.image ? (
-                        <div className="relative w-full h-full">
-                          <LiquidImage
-                            src={project.image}
-                            alt={project.title}
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                          <Code2 className="h-12 w-12 text-zinc-500 mb-3" />
-                          <span className="text-zinc-500 font-mono text-xs uppercase tracking-[0.2em]">{project.category}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right Column: Description */}
-                    <div className="flex flex-col justify-between items-start gap-6">
-                      <div className="space-y-4 w-full">
-                        <p className="text-zinc-400 text-sm md:text-base font-light leading-relaxed">
-                          {project.longDescription || project.description}
-                        </p>
-
-                        <div className="space-y-2">
-                          <span className="text-zinc-500 text-xs font-mono tracking-widest uppercase">Key Features</span>
-                          <ul className="grid grid-cols-1 gap-2 text-xs text-zinc-400">
-                            {project.features.slice(0, 4).map((feature, fIdx) => (
-                              <li key={fIdx} className="flex items-start gap-2">
-                                <span className="mt-[6px] h-1 w-1 rounded-full bg-white shrink-0" />
-                                <span className="leading-tight">{feature}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="pt-2">
-                          <div className="flex flex-wrap gap-2">
-                            {project.technologies.map((tech) => (
-                              <Badge
-                                key={tech}
-                                variant="secondary"
-                                className="border border-white/10 bg-white/5 text-[10px] md:text-[11px] font-normal text-zinc-300 py-1 px-2.5 rounded-md hover:bg-white/10 hover:text-white transition-colors"
-                              >
-                                {tech}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* CTA Links */}
-                      <div className="flex flex-wrap items-center gap-4 w-full pt-4 border-t border-white/10">
-                        {project.demoUrl && (
-                          <Link
-                            href={project.demoUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-black bg-white hover:bg-zinc-200 py-2.5 px-5 rounded-full transition-all duration-300 group/btn"
-                          >
-                            Live Showcase
-                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                          </Link>
-                        )}
-                        {project.githubUrl && (
-                          <Link
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-zinc-400 hover:text-white py-2 px-4 rounded-full border border-white/20 hover:border-white transition-all group/git"
-                          >
-                            <Github className="h-4 w-4" />
-                            Source Code
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="h-[40vh]" />
+  return (
+    <article className="border-t border-border pt-10 md:pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-6 items-center bg-accent px-2 font-mono text-[11px] font-bold tracking-[0.14em] text-accent-foreground">
+            01
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8C3B8]">
+            {project.meta}
+          </span>
         </div>
-      </section>
-    </>
+        <span className="hidden h-px flex-1 bg-border md:mx-4 md:block" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+          Lead Exhibition · AI &amp; Public Data
+        </span>
+      </div>
+
+      <motion.div
+        initial={reduced ? false : { y: 12 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+        className="mt-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"
+      >
+        <h3 className="max-w-4xl text-balance text-[clamp(2rem,4vw,3.35rem)] font-bold leading-[1.03] tracking-[-0.035em] text-foreground">
+          {project.title}
+        </h3>
+        <p className="max-w-sm text-sm font-medium text-accent lg:text-right">
+          {project.tagline}
+        </p>
+      </motion.div>
+
+      <div
+        ref={stageRef}
+        className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10"
+      >
+        {/* Dominant 7-col preview with crisp solid geometric offset block */}
+        <div className="relative lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2.5 -left-2.5 hidden h-28 w-28 bg-accent sm:block"
+          />
+          <motion.div
+            initial={
+              reduced ? false : { clipPath: "inset(0% 18% 0% 0%)", opacity: 0.4 }
+            }
+            animate={
+              reduced || inView
+                ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
+                : undefined
+            }
+            transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+            className="relative z-10"
+          >
+            <PreviewFrame project={project} />
+          </motion.div>
+        </div>
+
+        {/* Right 5-col engineering dossier */}
+        <motion.div
+          initial={reduced ? false : { x: 12 }}
+          animate={reduced || inView ? { x: 0 } : undefined}
+          transition={{ duration: 0.6, delay: 0.06, ease: EASE_OUT_EXPO }}
+          className="flex flex-col justify-between lg:col-span-5"
+        >
+          <p className="border-l-2 border-foreground pl-4 text-sm leading-[1.6] text-[#B9B6AD] sm:text-[15px]">
+            {project.description}
+          </p>
+
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+              Architecture &amp; Contributions
+            </p>
+            <ul className="mt-2.5 space-y-2">
+              {project.architecture.map((line) => (
+                <li
+                  key={line}
+                  className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                >
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p className="mt-5 font-mono text-[11px] leading-relaxed text-subtle">
+            {project.technologies.join(" · ")}
+          </p>
+
+          <div className="mt-6">
+            <ProjectActionLinks project={project} />
+          </div>
+        </motion.div>
+      </div>
+    </article>
+  );
+}
+
+/* 02 — Asymmetric Reversed Editorial Stage */
+function SyncVerseExhibition({
+  project,
+  reduced,
+}: {
+  project: Project;
+  reduced: boolean;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rowRef, { once: true, amount: 0.12 });
+
+  return (
+    <article className="border-t border-border pt-14 md:pt-16">
+      <div
+        ref={rowRef}
+        className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+      >
+        <motion.div
+          initial={reduced ? false : { y: 12 }}
+          animate={reduced || inView ? { y: 0 } : undefined}
+          transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+          className="order-2 lg:order-1 lg:col-span-5"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+              02 / {project.meta}
+            </span>
+            <span className="select-none font-mono text-3xl font-bold leading-none text-surface-3">
+              02
+            </span>
+          </div>
+
+          <h3 className="mt-4 text-balance text-2xl font-bold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-3xl lg:text-[2.2rem]">
+            {project.title}
+          </h3>
+
+          <p className="mt-4 border-l-2 border-accent pl-4 text-sm leading-[1.65] text-muted-foreground sm:text-[15px]">
+            {project.description}
+          </p>
+
+          <p className="mt-5 font-mono text-[11px] leading-relaxed text-subtle">
+            {project.technologies.join(" · ")}
+          </p>
+
+          <div className="mt-6">
+            <ProjectActionLinks project={project} />
+          </div>
+
+          <ProjectAccordion project={project} />
+        </motion.div>
+
+        <motion.div
+          initial={
+            reduced ? false : { clipPath: "inset(10% 0% 0% 0%)", opacity: 0.5 }
+          }
+          animate={
+            reduced || inView
+              ? { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
+              : undefined
+          }
+          transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+          className="order-1 lg:order-2 lg:col-span-7"
+        >
+          <PreviewFrame project={project} accentTop />
+        </motion.div>
+      </div>
+    </article>
+  );
+}
+
+/* 03 — Architectural Deep Surface Plate */
+function PortfolioExhibition({
+  project,
+  reduced,
+}: {
+  project: Project;
+  reduced: boolean;
+}) {
+  return (
+    <motion.article
+      initial={reduced ? false : { y: 16, opacity: 0.4 }}
+      whileInView={{ y: 0, opacity: 1 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+      className="border border-border bg-surface p-6 sm:p-8 lg:p-10"
+    >
+      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-6">
+          <PreviewFrame project={project} />
+        </div>
+
+        <div className="lg:col-span-6">
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
+              03 / {project.meta}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
+              Web Architecture
+            </span>
+          </div>
+
+          <h3 className="mt-4 text-balance text-2xl font-bold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-3xl">
+            {project.title}
+          </h3>
+
+          <p className="mt-3 text-sm leading-[1.65] text-muted-foreground sm:text-[15px]">
+            {project.description}
+          </p>
+
+          <p className="mt-5 font-mono text-[11px] leading-relaxed text-subtle">
+            {project.technologies.join(" · ")}
+          </p>
+
+          <div className="mt-6">
+            <ProjectActionLinks project={project} />
+          </div>
+
+          <ProjectAccordion project={project} />
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+export function FeaturedProjects() {
+  const reduced = useReducedMotion() ?? false;
+  const exhibition = EXHIBITION_IDS.map((id) =>
+    projects.find((item) => item.id === id)
+  ).filter((item): item is Project => Boolean(item));
+
+  const [drishti, syncverse, portfolio] = exhibition;
+
+  return (
+    <section
+      id="work"
+      className="relative scroll-mt-20 border-t border-border bg-background py-24 md:py-32"
+    >
+      <div className="mx-auto max-w-[1380px] px-5 md:px-10 lg:px-14">
+        {/* Section header aligned with Hero typography */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <FourPointStar className="h-3.5 w-3.5 text-accent" />
+              <span className="text-[15px] font-normal tracking-[-0.01em] text-[#C8C3B8]">
+                Selected Work
+              </span>
+            </div>
+
+            <h2 className="mt-3 text-[clamp(2.25rem,5vw,3.9rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
+              Featured{" "}
+              <span className="text-accent">Projects</span>
+              <EightPointBurst className="ml-1.5 inline-block h-4 w-4 -translate-y-4 text-accent sm:h-5 sm:w-5 sm:-translate-y-6" />
+            </h2>
+          </div>
+
+          <div className="flex flex-col items-start gap-2 lg:items-end">
+            <p className="max-w-sm border-l-2 border-foreground pl-4 text-sm leading-relaxed text-[#9E9A92] lg:border-l-0 lg:border-r-2 lg:pl-0 lg:pr-4 lg:text-right">
+              Products engineered end to end — spanning anomaly analysis, AI
+              learning systems, and interactive web architecture.
+            </p>
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+              03 Exhibited / {String(projects.length).padStart(2, "0")} Total
+            </span>
+          </div>
+        </div>
+
+        {/* Distinct Exhibition Stages */}
+        <div className="mt-14 space-y-16 md:mt-16 md:space-y-20">
+          {drishti ? (
+            <DrishtiExhibition project={drishti} reduced={reduced} />
+          ) : null}
+          {syncverse ? (
+            <SyncVerseExhibition project={syncverse} reduced={reduced} />
+          ) : null}
+          {portfolio ? (
+            <PortfolioExhibition project={portfolio} reduced={reduced} />
+          ) : null}
+        </div>
+
+        {/* Footer archive CTA */}
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border pt-10 sm:flex-row sm:items-center">
+          <p className="text-sm text-[#9E9A92]">
+            Explore the full archive — including Community Dashboard, Student
+            Result Analyzer, and Portfolio v1.
+          </p>
+          <Link
+            href="/projects"
+            className="group inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-border-strong bg-surface px-6 text-[13px] font-medium text-foreground transition-colors duration-200 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <span>View All {projects.length} Projects</span>
+            <ArrowRight className="h-4 w-4 text-accent transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
