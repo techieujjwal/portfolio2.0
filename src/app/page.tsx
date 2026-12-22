@@ -1,35 +1,25 @@
-"use client";
-
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Preloader } from "@/components/animations";
 import { Hero } from "@/components/sections/hero";
+import { StatsStrip } from "@/components/home/stats-strip";
 import { FeaturedProjects } from "@/components/home/featured-projects";
-import { StatusBanner } from "@/components/home/status-banner";
-import { SkillsShowcase } from "@/components/home/skills-showcase";
-import { Achievements } from "@/components/home/achievements";
+import { LeetCodeSection } from "@/components/sections/leetcode";
+import { Experience } from "@/components/sections/experience";
+import { SkillsShowcase } from "@/components/sections/skills";
+import { Achievements } from "@/components/sections/achievements";
+import { About } from "@/components/sections/about";
+import { Contact } from "@/components/sections/contact";
 
 export default function HomePage() {
-  const [loading, setLoading] = useState(true);
-
   return (
     <>
-      <Preloader onComplete={() => setLoading(false)} />
-      
-      {!loading && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        >
-          <Hero />
-          <FeaturedProjects />
-          <StatusBanner />
-          <SkillsShowcase />
-          <Achievements />
-        </motion.div>
-      )}
+      <Hero />
+      <StatsStrip />
+      <FeaturedProjects />
+      <LeetCodeSection />
+      <Experience />
+      <SkillsShowcase />
+      <Achievements />
+      <About />
+      <Contact />
     </>
   );
 }
-
