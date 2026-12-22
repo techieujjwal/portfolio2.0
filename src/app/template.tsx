@@ -1,14 +1,19 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { EASE_OUT_EXPO } from "@/lib/motion";
 
 export default function Template({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const reduced = useReducedMotion();
+
   return (
     <motion.div
-      initial={{ opacity: 0, filter: "blur(10px)", y: 20 }}
-      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-      exit={{ opacity: 0, filter: "blur(10px)", y: -20 }}
-      transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
+      key={pathname}
+      initial={reduced ? false : { y: 6 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
     >
       {children}
     </motion.div>
