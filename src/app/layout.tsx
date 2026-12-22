@@ -1,65 +1,69 @@
-import { Inter, Playfair_Display } from "next/font/google";
-import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import { JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PageWrapper } from "@/components/layout/page-wrapper";
-import { NavigationEvents } from "@/components/navigation-events";
-import { ThemeProvider } from "next-themes";
-import { ClientLayout } from "./client-layout";
-import { generateMetadata } from "./metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CustomCursor } from "@/components/ui/custom-cursor";
+import { ScrollProgress } from "@/components/animations/scroll-progress";
+import { Providers } from "./providers";
+import { generateMetadata } from "./metadata";
 
-export const metadata = generateMetadata();
+export const metadata: Metadata = generateMetadata();
 
-const inter = Inter({
+export const viewport: Viewport = {
+  themeColor: "#101110",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-manrope",
+  display: "swap",
 });
 
-const playfair = Playfair_Display({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className="dark" // 👈 force dark on initial SSR
-    >
-      <head>
-        <JsonLd />
-      </head>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${playfair.variable} font-sans antialiased min-h-screen bg-background`}
+        className={`${manrope.variable} ${jetbrainsMono.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"      // 👈 always dark
-          enableSystem={false}     // 👈 ignore system theme
-          disableTransitionOnChange
-        >
-          <ClientLayout>
-            <CustomCursor />
-            <Suspense fallback={null}>
-              <NavigationEvents />
-            </Suspense>
-            <div className="relative flex min-h-screen flex-col">
-              <Navbar />
-              <PageWrapper>
-                <main className="flex-1">{children}</main>
-              </PageWrapper>
-              <Footer />
-            </div>
-          </ClientLayout>
-        </ThemeProvider>
+        <noscript>
+          <style>{`[data-hero-content]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <JsonLd nonce={nonce} />
+        <Providers>
+          <CustomCursor />
+          <ScrollProgress />
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
+          <div className="relative flex min-h-screen flex-col bg-background">
+            <Navbar />
+            <PageWrapper>
+              <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                {children}
+              </main>
+            </PageWrapper>
+            <Footer />
+          </div>
+        </Providers>
       </body>
     </html>
   );
