@@ -1,121 +1,266 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { experienceData } from "@/data/experience";
-import { Calendar, MapPin, Building2 } from "lucide-react";
-import { StarsBackground } from "@/components/ui/stars-background";
-import { GsapText } from "@/components/animations";
+import { useRef } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { Download } from "lucide-react";
+import {
+  experienceData,
+  experienceTypeLabels,
+  type Experience as ExperienceEntry,
+} from "@/data/experience";
+import { SITE_CONFIG } from "@/lib/constants";
+import { EASE_OUT_EXPO } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-export function Experience() {
+function FourPointStar({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <section className="relative z-30 min-h-screen bg-black text-white py-32 rounded-t-[2.5rem] mt-[-2rem] overflow-hidden">
-      <StarsBackground />
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+    >
+      <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" />
+    </svg>
+  );
+}
 
-      <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black via-black/80 to-transparent pointer-events-none z-10" />
+function EightPointBurst({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="square"
+      className={className}
+    >
+      <line x1="12" y1="1.5" x2="12" y2="22.5" />
+      <line x1="1.5" y1="12" x2="22.5" y2="12" />
+      <line x1="4.6" y1="4.6" x2="19.4" y2="19.4" />
+      <line x1="19.4" y1="4.6" x2="4.6" y2="19.4" />
+    </svg>
+  );
+}
 
-      <div className="container mx-auto px-4 max-w-5xl relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-24"
+function TimelineItem({
+  entry,
+  index,
+  reduced,
+}: {
+  entry: ExperienceEntry;
+  index: number;
+  reduced: boolean;
+}) {
+  const rowRef = useRef<HTMLLIElement>(null);
+  const inView = useInView(rowRef, { once: true, amount: 0.15 });
+  const num = String(index + 1).padStart(2, "0");
+
+  return (
+    <li
+      ref={rowRef}
+      className="group relative border-b border-border py-9 pl-8 first:pt-2 last:border-b-0 md:grid md:grid-cols-12 md:gap-8 md:py-12 md:pl-0"
+    >
+      {/* Mobile spine marker */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute left-[4.5px] top-10 h-2.5 w-2.5 border transition-colors duration-200 md:hidden",
+          entry.current
+            ? "border-accent bg-accent"
+            : "border-border-strong bg-background group-hover:border-accent"
+        )}
+      />
+
+      {/* Left date / location column on desktop */}
+      <motion.div
+        initial={reduced ? false : { y: 10 }}
+        animate={reduced || inView ? { y: 0 } : undefined}
+        transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+        className="md:col-span-4 md:pr-8 md:text-right"
+      >
+        <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+          {entry.current ? (
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
+              <span className="h-1.5 w-1.5 bg-accent" />
+              Current
+            </span>
+          ) : null}
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-foreground">
+            {entry.duration}
+          </span>
+        </div>
+
+        <p className="mt-1.5 font-mono text-[11px] text-subtle">
+          {entry.location}
+        </p>
+
+        <p className="mt-3 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-subtle md:block">
+          {num} · {experienceTypeLabels[entry.type]}
+        </p>
+      </motion.div>
+
+      {/* Right editorial content column */}
+      <motion.div
+        initial={reduced ? false : { y: 14 }}
+        animate={reduced || inView ? { y: 0 } : undefined}
+        transition={{ duration: 0.55, delay: 0.05, ease: EASE_OUT_EXPO }}
+        className="relative mt-3 md:col-span-8 md:mt-0 md:pl-10"
+      >
+        {/* Desktop spine marker anchored onto the center vertical rule */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute -left-[5px] top-2 hidden h-2.5 w-2.5 border transition-colors duration-200 md:block",
+            entry.current
+              ? "border-accent bg-accent"
+              : "border-border-strong bg-background group-hover:border-accent group-hover:bg-accent"
+          )}
+        />
+
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent transition-transform duration-200 group-hover:translate-x-0.5">
+            {entry.company}
+          </p>
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle md:hidden">
+            {num} · {experienceTypeLabels[entry.type]}
+          </span>
+        </div>
+
+        <h3 className="mt-2 text-balance text-2xl font-bold leading-[1.12] tracking-[-0.03em] text-foreground transition-colors duration-200 sm:text-[1.75rem]">
+          {entry.role}
+        </h3>
+
+        <p className="mt-3.5 max-w-2xl border-l-2 border-border-strong pl-4 text-sm leading-[1.65] text-muted-foreground transition-colors duration-200 group-hover:border-accent sm:text-[15px]">
+          {entry.description}
+        </p>
+
+        <ul className="mt-5 space-y-2.5">
+          {entry.achievements.map((achievement) => (
+            <li
+              key={achievement}
+              className="flex gap-3 text-sm leading-relaxed text-[#C8C3B8]"
+            >
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-accent" />
+              <span>{achievement}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-5 font-mono text-[11px] leading-relaxed text-subtle">
+          {entry.technologies.join(" · ")}
+        </p>
+      </motion.div>
+    </li>
+  );
+}
+
+export function Experience({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }) {
+  const reduced = useReducedMotion() ?? false;
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const Heading = headingAs;
+
+  const entries = experienceData;
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 65%"],
+  });
+  const spineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  return (
+    <section
+      id="experience"
+      className="relative scroll-mt-20 bg-background py-24 md:py-32"
+    >
+      <div className="mx-auto max-w-[1380px] px-5 md:px-10 lg:px-14">
+        {/* Editorial opening header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+          <div className="flex items-center gap-2.5">
+            <FourPointStar className="h-3.5 w-3.5 text-accent" />
+            <span className="text-[14px] font-normal tracking-[-0.01em] text-[#C8C3B8] sm:text-[15px]">
+              Experience
+            </span>
+          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-subtle">
+            {String(entries.length).padStart(2, "0")} Roles · 2025 — Present
+          </span>
+        </div>
+
+        <div className="flex flex-col justify-between gap-6 pt-8 md:flex-row md:items-end md:pt-10">
+          <Heading className="text-[clamp(2.2rem,5.2vw,4.15rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
+            <span className="block">A timeline of building</span>
+            <span className="mt-1 block">
+              <span className="text-accent">and leading</span>
+              <EightPointBurst className="ml-1.5 inline-block h-4 w-4 -translate-y-4 text-accent sm:h-5 sm:w-5 sm:-translate-y-6" />
+            </span>
+          </Heading>
+
+          <p className="max-w-sm border-l-2 border-foreground pl-4 text-sm leading-relaxed text-[#9E9A92] md:border-l-0 md:border-r-2 md:pl-0 md:pr-4 md:text-right">
+            Roles, internships, and developer communities where I&apos;ve built
+            automation, AI workflows, and collaborative software.
+          </p>
+        </div>
+
+        {/* Scroll-linked vertical spine + editorial chronology */}
+        <div
+          ref={timelineRef}
+          className="relative mt-14 border-t border-border pt-10 md:mt-16 md:pt-12"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            <span className="font-mono text-white">Timeline</span>
+          {/* Mobile left track */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-6 left-[9px] top-10 w-px bg-border md:hidden"
+          >
+            <motion.div
+              className="h-full w-full origin-top bg-accent"
+              style={{ scaleY: reduced ? 1 : spineScale }}
+            />
           </div>
 
-          <GsapText 
-            text="Work Experience" 
-            className="text-5xl md:text-7xl font-black uppercase tracking-tight text-white mb-6 justify-center"
-          />
-          <p className="text-white text-lg font-light max-w-2xl mx-auto">
-            A chronicle of my professional journey, internships, and roles in tech.
-          </p>
-        </motion.div>
-
-        <div className="relative">
-          {/* Central Glowing Timeline Line */}
-          <div className="absolute left-6 md:left-1/2 transform md:-translate-x-1/2 h-full w-[2px] bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-
-          {experienceData.map((exp, index) => (
+          {/* Desktop 1/3 vertical track aligned between col-span-4 and col-span-8 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-10 left-[calc(33.333333%+0.66rem)] top-12 hidden w-px bg-border md:block"
+          >
             <motion.div
-              key={exp.id}
-              initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
-              className={`relative flex items-start mb-16 md:mb-24 ${
-                index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-              }`}
-            >
-              {/* Timeline Dot */}
-              <div className="absolute left-6 md:left-1/2 transform -translate-x-1/2 flex items-center justify-center">
-                <div className="w-4 h-4 rounded-full bg-black border-2 border-white shadow-[0_0_15px_rgba(255,255,255,0.5)] z-20" />
-              </div>
-              
-              {/* Content Card */}
-              <div className="ml-16 md:ml-0 md:w-[45%] group">
-                <div className="relative p-8 rounded-3xl bg-[#0A0A0A] border border-white/5 overflow-hidden hover:border-white/20 transition-all duration-700">
-                  {/* Sweep Hover Effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-                  
-                  <div className="relative z-10">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-                      <div>
-                        <h3 className="text-2xl font-bold tracking-tight text-white mb-2 group-hover:translate-x-1 transition-transform duration-500">
-                          {exp.role}
-                        </h3>
-                        <p className="text-white font-medium flex items-center gap-2 transition-colors duration-500">
-                          <Building2 className="w-4 h-4 text-white" />
-                          {exp.company}
-                        </p>
-                      </div>
-                      
-                      <div className="flex flex-col items-start sm:items-end gap-2 text-xs font-mono text-white tracking-wider">
-                        <span className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
-                          <Calendar className="w-3 h-3 text-white" />
-                          {exp.duration}
-                        </span>
-                        <span className="flex items-center gap-2 px-3 py-1.5">
-                          <MapPin className="w-3 h-3 text-white" />
-                          {exp.location}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <p className="text-white text-sm leading-relaxed mb-6 font-light transition-colors duration-500">
-                      {exp.description}
-                    </p>
-                    
-                    <div className="space-y-3 mb-8">
-                      {exp.achievements.map((achievement: string, i: number) => (
-                        <div key={i} className="flex items-start gap-3">
-                          <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-white shrink-0 transition-colors duration-500" />
-                          <p className="text-sm text-white transition-colors duration-500 leading-relaxed">
-                            {achievement}
-                          </p>
-                        </div>
-                      ))}
-                    </div>                
-                    
-                    <div className="flex flex-wrap gap-2">
-                      {exp.technologies.map((tech: string) => (
-                        <span
-                          key={tech}
-                          className="px-3 py-1.5 text-[10px] font-mono tracking-wider uppercase rounded-full bg-white/5 text-white border border-white/5 group-hover:border-white/10 transition-all duration-500"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-            </motion.div>
-          ))}
+              className="h-full w-full origin-top bg-accent"
+              style={{ scaleY: reduced ? 1 : spineScale }}
+            />
+          </div>
+
+          <ol className="relative">
+            {entries.map((entry, index) => (
+              <TimelineItem
+                key={entry.id}
+                entry={entry}
+                index={index}
+                reduced={reduced}
+              />
+            ))}
+          </ol>
+        </div>
+
+        {/* Bottom résumé bar */}
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">
+            Complete work &amp; academic record available in PDF
+          </p>
+          <a
+            href={SITE_CONFIG.links.resume}
+            download="Ujjwal-Shukla-Resume.pdf"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-border-strong bg-surface px-6 text-[13px] font-medium text-foreground transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <span>Download Resume</span>
+            <Download className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </section>
