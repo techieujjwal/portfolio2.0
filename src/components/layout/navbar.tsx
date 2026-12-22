@@ -1,214 +1,276 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu } from "lucide-react";
+import { motion } from "framer-motion";
+import { Download, Github, Menu } from "lucide-react";
+import { NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
+import { getLenis, scrollToId } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { EASE_OUT_EXPO } from "@/lib/motion";
 
 export function Navbar() {
   const pathname = usePathname();
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const [activeHref, setActiveHref] = useState("/#hero");
 
   useEffect(() => {
     const handleScroll = () => {
       const current = window.scrollY;
+      setScrolled(current > 24);
 
-      if (current > lastScrollY && current > 100) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
+      if (current < 160) {
+        setActiveHref("/#hero");
       }
-
-      setScrolled(current > 20);
-      setLastScrollY(current);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () =>
-      window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-  if (!mounted) return null;
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveHref(pathname);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const matched = NAV_ITEMS.find(
+          (item) => item.section === visible.target.id
+        );
+        if (matched) setActiveHref(matched.href);
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.2, 0.5] }
+    );
+
+    NAV_ITEMS.forEach((item) => {
+      const element = document.getElementById(item.section);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    setOpen(false);
+    if (pathname === "/" && href.startsWith("/#")) {
+      event.preventDefault();
+      const id = href.slice(2);
+      if (id === "hero") {
+        const lenis = getLenis();
+        if (lenis) {
+          lenis.scrollTo(0, { duration: 1.0 });
+        } else {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        }
+      } else {
+        scrollToId(id);
+      }
+      window.history.replaceState(null, "", href);
+      setActiveHref(href);
+    }
+  };
+
+  const isActive = (href: string) => {
+    if (pathname === "/") return activeHref === href;
+    if (pathname === "/projects" && href === "/#work") return true;
+    if (pathname === "/experience" && href === "/#experience") return true;
+    if (pathname === "/about" && href === "/#about") return true;
+    return false;
+  };
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.header
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className={cn(
-            "fixed top-3 left-1/2 -translate-x-1/2 w-[95%] max-w-6xl z-50 rounded-2xl py-3 px-4 transition-all duration-500",
-            scrolled
-              ? "bg-[#0A0A0A]/80 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
-              : "bg-[#0A0A0A]/40 backdrop-blur-xl border border-white/[0.03] shadow-lg"
-          )}
-        >
-          <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-            <div
-              className="absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity duration-700"
-              style={{
-                background: "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 40%, rgba(255,255,255,0.03) 100%)",
-              }}
-            />
-          </div>
+    <motion.header
+      initial={{ y: -24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 w-full bg-background transition-colors duration-200",
+        scrolled || open ? "border-b border-border" : "border-b border-transparent"
+      )}
+    >
+      <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between gap-4 px-5 md:px-10 lg:px-14">
+        <div className="flex items-center gap-6">
+          <Link
+            href="/"
+            aria-label="Ujjwal Shukla — home"
+            className="inline-flex items-baseline text-[22px] font-extrabold tracking-[-0.04em] text-foreground"
+          >
+            <span>U</span>
+            <span className="text-accent">.</span>
+          </Link>
+          <span
+            aria-hidden="true"
+            className="hidden h-px w-24 bg-border xl:block"
+          />
+        </div>
 
-          <div className="relative flex items-center justify-between">
-            <Link
-              href="/"
-              onClick={() => setOpen(false)}
-              className="font-display text-xl font-bold transition-all hover:opacity-80 group"
-            >
-              <span className="tracking-tight text-white">
-                Ujjwal Shukla
-              </span>
-            </Link>
-
-            <div className="hidden md:flex gap-1">
-              {NAV_ITEMS.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    key={item.href}
-                    className="relative"
-                  >
-                    <Link
-                      href={item.href}
-                      className={cn(
-                        "text-sm font-medium transition-all px-3 py-1.5 rounded-lg",
-                        active
-                          ? "text-white bg-white/10"
-                          : "text-zinc-400 hover:text-white hover:bg-white/5"
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-
-                    {active && (
-                      <motion.div
-                        layoutId="activeNavIndicator"
-                        className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2px] w-6 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.5)]"
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      />
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            <div className="hidden md:flex items-center">
-              <a
-                href="/resume/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(event) => handleNavClick(event, item.href)}
+                aria-current={active ? "location" : undefined}
+                className={cn(
+                  "relative py-1.5 text-[13px] font-medium transition-colors duration-200",
+                  active
+                    ? "text-accent"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
               >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    size="sm"
-                    variant="default"
-                    className="rounded-xl font-semibold shadow-md relative overflow-hidden group bg-white text-black hover:bg-zinc-200 border-transparent"
-                  >
-                    <span className="relative z-10">Resume</span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-[rgba(255,255,255,0.5)] via-[rgba(200,200,200,0.5)] to-[rgba(255,255,255,0.5)] bg-[length:200%_100%] opacity-0 group-hover:opacity-100 group-hover:animate-[gradient-shift_2s_ease_infinite] transition-opacity duration-300" />
-                  </Button>
-                </motion.div>
-              </a>
-            </div>
+                {item.label}
+                {active ? (
+                  <motion.span
+                    layoutId="nav-active-bar"
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-accent"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
 
-            <div className="flex md:hidden">
-              <Sheet open={open} onOpenChange={setOpen}>
-                <SheetTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="rounded-full bg-white/[0.04] text-zinc-400 hover:bg-white/[0.08] hover:text-white border border-white/[0.06] shadow-sm"
-                  >
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                </SheetTrigger>
+        <div className="hidden lg:flex">
+          <a
+            href={SITE_CONFIG.links.resume}
+            download="Ujjwal-Shukla-Resume.pdf"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-border-strong bg-surface px-4 text-[12px] font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+          >
+            <span>Download Resume</span>
+            <Download className="h-3.5 w-3.5" />
+          </a>
+        </div>
 
-                <SheetContent
-                  side="right"
-                  className="p-0 bg-[#0A0A0A]/95 backdrop-blur-3xl text-white border-l border-white/[0.06]"
+        <div className="flex lg:hidden">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open navigation menu"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="border-l border-border-strong bg-background p-0 text-foreground"
+            >
+              <SheetTitle className="sr-only">Navigation</SheetTitle>
+              <SheetDescription className="sr-only">
+                Links to the main sections and pages of this portfolio.
+              </SheetDescription>
+              <div className="flex h-full flex-col">
+                <div className="flex h-[72px] items-center gap-2 border-b border-border px-6 pr-14">
+                  <span className="text-[20px] font-extrabold tracking-[-0.04em] text-foreground">
+                    U<span className="text-accent">.</span>
+                  </span>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Ujjwal Shukla
+                  </span>
+                </div>
+
+                <nav
+                  aria-label="Mobile"
+                  className="flex flex-1 flex-col divide-y divide-border overflow-y-auto px-6 py-3"
                 >
-                  <VisuallyHidden>
-                    <h2>Mobile Navigation Menu</h2>
-                  </VisuallyHidden>
-
-                  <div className="flex flex-col h-full">
-                    <div className="p-6 flex items-center justify-between border-b border-white/[0.04]">
+                  {NAV_ITEMS.map((item, index) => {
+                    const active = isActive(item.href);
+                    return (
                       <Link
-                        href="/"
-                        onClick={() => setOpen(false)}
-                        className="font-display text-2xl font-bold"
+                        key={item.href}
+                        href={item.href}
+                        onClick={(event) => handleNavClick(event, item.href)}
+                        aria-current={active ? "location" : undefined}
+                        className={cn(
+                          "flex items-center justify-between py-3.5 text-base font-medium transition-colors",
+                          active
+                            ? "text-accent"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
                       >
-                        <span className="text-white">
-                          Ujjwal Shukla
+                        <span>{item.label}</span>
+                        <span className="font-mono text-[10px] text-subtle">
+                          0{index + 1}
                         </span>
                       </Link>
-                    </div>
+                    );
+                  })}
+                </nav>
 
-                    <div className="flex-1 px-6 py-8 flex flex-col gap-3">
-                      {NAV_ITEMS.map((item, index) => (
-                        <motion.div
-                          key={item.href}
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.1, duration: 0.3 }}
-                          whileTap={{ scale: 0.97 }}
-                        >
-                          <Link
-                            href={item.href}
-                            onClick={() => setOpen(false)}
-                            className={cn(
-                              "block py-3 px-4 text-lg font-medium rounded-xl transition-all border border-transparent",
-                              pathname === item.href
-                                ? "text-white bg-white/10 border-white/20"
-                                : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        </motion.div>
-                      ))}
-                    </div>
-
-                    <div className="px-6 pb-8">
+                <div className="space-y-3 border-t border-border bg-surface px-6 py-6">
+                  <Button asChild size="lg" className="w-full rounded-full">
+                    <a
+                      href={SITE_CONFIG.links.resume}
+                      download="Ujjwal-Shukla-Resume.pdf"
+                      onClick={() => setOpen(false)}
+                    >
+                      Download Resume
+                      <Download className="h-4 w-4" />
+                    </a>
+                  </Button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Button
+                      asChild
+                      variant="secondary"
+                      size="default"
+                      className="rounded-full"
+                    >
                       <a
-                        href="/resume/resume.pdf"
+                        href={SITE_CONFIG.links.github}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => setOpen(false)}
                       >
-                        <Button
-                          size="lg"
-                          className="w-full rounded-xl font-bold shadow-md bg-white text-black hover:bg-zinc-200"
-                        >
-                          Resume
-                        </Button>
+                        <Github className="h-4 w-4" /> GitHub
                       </a>
-                    </div>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="secondary"
+                      size="default"
+                      className="rounded-full"
+                    >
+                      <a
+                        href={`mailto:${SITE_CONFIG.links.email}`}
+                        onClick={() => setOpen(false)}
+                      >
+                        Email
+                      </a>
+                    </Button>
                   </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-          </div>
-        </motion.header>
-      )}
-    </AnimatePresence>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </motion.header>
   );
 }
