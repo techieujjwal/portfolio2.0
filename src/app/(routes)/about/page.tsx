@@ -1,21 +1,20 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { About } from "@/components/sections/about";
-import { SkillsShowcase} from "@/components/sections/skills";
+import { SkillsShowcase } from "@/components/sections/skills";
+import { createPageMetadata } from "@/app/metadata";
 
-
-export const metadata: Metadata = {
-  title: "About | Ujjwal Shukla",
-  description: "Learn more about Ujjwal Shukla  - Bachelor in Computer Science student at AKTU University",
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "About",
+  description:
+    "Ujjwal Shukla is a B.Tech CSE student at Lloyd Institute (AKTU) and a ServiceNow Developer Associate at Consultiquo, building full-stack and AI-powered products.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
-    <>
-      <div className="pt-20">
-        <About />
-        <SkillsShowcase />
-        
-      </div>
-    </>
+    <div className="pt-6">
+      <About headingAs="h1" tone="background" />
+      <SkillsShowcase />
+    </div>
   );
 }
