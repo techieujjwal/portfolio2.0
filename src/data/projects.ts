@@ -1,184 +1,231 @@
+export type ProjectCategory = "ai" | "fullstack" | "web" | "data";
+
 export interface Project {
   id: string;
   title: string;
+  shortTitle: string;
+  category: ProjectCategory;
+  meta: string;
+  tagline: string;
   description: string;
-  longDescription: string;
+  architecture: string[];
+  contributions: string[];
   technologies: string[];
-  features: string[];
   image: string;
+  imageAlt: string;
   demoUrl?: string;
+  demoLabel?: string;
   githubUrl?: string;
-  category: "mobile" | "web" | "blockchain" | "ai";
+  domainLabel?: string;
+  featured: boolean;
 }
+
+export const projectCategories: { value: "all" | ProjectCategory; label: string }[] = [
+  { value: "all", label: "All work" },
+  { value: "ai", label: "AI" },
+  { value: "fullstack", label: "Full-stack" },
+  { value: "web", label: "Web" },
+  { value: "data", label: "Data" },
+];
 
 export const projects: Project[] = [
   {
     id: "drishti",
-    title: "Drishti | AI-Powered Public Project Intelligence Platform",
+    title: "Drishti — MPLADS Anomaly Analysis",
+    shortTitle: "Drishti",
+    category: "ai",
+    meta: "Smart India Hackathon 2026",
+    tagline: "AI-powered anomaly analysis for public spending.",
     description:
-      "AI-powered platform that surfaces anomalies, fraud indicators and inefficiencies in public project implementation.",
-    longDescription:
-      "Drishti is an AI-powered public-project intelligence platform built to make government spending observable. It ingests data on 56K+ public works and runs risk and anomaly analysis to flag fraud indicators and implementation inefficiencies. Every finding ships with an explainable analysis trail rather than a black-box score, and a citizen evidence workflow lets people report ground-truth issues directly. Role-based access control keeps official and citizen views separate, and the whole system is exposed through REST APIs on top of PostgreSQL-backed analytics with a production deployment.",
+      "A Smart India Hackathon 2026 platform that surfaces anomalies, potential fraud and inefficiencies in MPLADS implementation — with every finding traceable back to its source. Note: the hosted Vercel link below exposes the Express API status endpoint; the Next.js frontend is documented in the repository.",
+    architecture: [
+      "Three-tier architecture: Next.js web frontend, Node.js/Express API, and PostgreSQL 16 database.",
+      "Search powered by PostgreSQL trigram (pg_trgm) and full-text (tsvector) indexing — no external search engine.",
+      "Layered data workflow combining official MP allocation and work data, provenance-tracked acquisition, and citizen photo verification.",
+    ],
+    contributions: [
+      "Designed the three-tier architecture and layered data model for MPLADS datasets.",
+      "Built data validation and integrity checks across official and citizen-submitted records.",
+      "Linked analysis results back to source evidence instead of opaque risk scores.",
+    ],
     technologies: [
       "Next.js",
+      "React",
       "Node.js",
       "Express",
       "PostgreSQL",
-      "REST APIs",
-      "Role-Based Access",
-      "Anomaly Detection"
-    ],
-    features: [
-      "Risk and anomaly analysis across 56K+ public works records",
-      "Explainable findings instead of opaque risk scores",
-      "Citizen evidence workflow for reporting ground-truth issues",
-      "Authentication with role-based access control",
-      "PostgreSQL-backed analytics exposed via REST APIs",
-      "Production deployment"
+      "Tailwind CSS",
     ],
     image: "/images/projects/drishti/drishti.webp",
-    category: "ai"
+    imageAlt: "Drishti MPLADS anomaly analysis dashboard preview",
+    demoUrl: "https://sih-2026-api.vercel.app",
+    demoLabel: "API status",
+    githubUrl: "https://github.com/techieujjwal/SIH2026",
+    domainLabel: "sih-2026-api.vercel.app",
+    featured: true,
   },
   {
     id: "syncverse",
-    title: "SyncVerse | AI-Powered Roadmap & Career Navigator",
+    title: "SyncVerse — AI Learning & Career Roadmaps",
+    shortTitle: "SyncVerse",
+    category: "fullstack",
+    meta: "AI learning platform",
+    tagline: "Personalized career guidance and learning roadmaps, powered by Gemini.",
     description:
-      "Web platform that turns a student's current skills and goals into a personalized, milestone-based tech roadmap.",
-    longDescription:
-      "SyncVerse is an edtech platform that turns a student's current skills and goals into a concrete learning plan. Users describe their background and target role, and the app generates step-by-step roadmaps with milestones and checkpoints for tracks like web, AI, and DSA, pulling resources along the way. Roadmaps are produced through prompt-engineered LLM calls with a REST API layer, and forms capture each user's context. Built with React, TypeScript, and Tailwind with shadcn/ui and Aceternity components, and structured to plug into Supabase for auth and persistence.",
+      "A peer-to-peer learning platform featuring AI-generated learning roadmaps, an AI explainer, curated company/program directories, and peer discovery — built on React, Vite, and Supabase.",
+    architecture: [
+      "Single-page React 18 + Vite + TypeScript frontend styled with Tailwind CSS and shadcn/ui.",
+      "Supabase backend handling Auth (with email confirmation), RLS-protected Postgres tables (roadmaps, profiles), and Edge Functions.",
+      "Server-side Supabase Edge Functions (generate-roadmap, gemini-explainer) proxy Gemini API requests so prompts and keys stay off the client.",
+    ],
+    contributions: [
+      "Built the AI roadmap generator and explainer flows powered by Gemini via Supabase Edge Functions.",
+      "Integrated Supabase authentication, user profile triggers, and cached roadmap persistence.",
+      "Implemented protected routes, company/program directories, and peer discovery views.",
+    ],
     technologies: [
-      "TypeScript",
       "React",
       "Vite",
+      "TypeScript",
       "Tailwind CSS",
       "shadcn/ui",
-      "REST APIs",
-      "Prompt Engineering",
-      "Supabase"
-    ],
-    features: [
-      "Goal-based roadmap generation for different tech stacks (web, AI, DSA, etc.)",
-      "Step-by-step structured paths with milestones and checkpoints",
-      "Prompt-engineered LLM integration behind a REST API layer",
-      "Forms that capture user background and preferences",
-      "Supabase-ready structure for auth and persistence",
-      "Responsive layout optimized for both desktop and mobile"
+      "Supabase",
+      "PostgreSQL",
+      "Gemini API",
     ],
     image: "/images/projects/syncverse/syncverse.webp",
+    imageAlt: "SyncVerse AI learning platform interface preview",
     demoUrl: "https://sync-verse01.vercel.app",
+    demoLabel: "Live site",
     githubUrl: "https://github.com/techieujjwal/syncVerse01",
-    category: "ai"
-  },
-  {
-    id: "portfolio-v1",
-    title: "Personal Portfolio v1 | HTML-CSS-JS Single Page Site",
-    description:
-      "A from-scratch personal portfolio website built with only HTML, CSS, and JavaScript.",
-    longDescription:
-      "This is my first personal portfolio website, built entirely with core web technologies. It showcases my work and skills as a computer science student, with a focus on smooth scrolling, theme toggling, and clean code. It includes a working contact form powered by Formspree, dark mode support, and interactive elements like a pixel grid that lights up on hover.",
-    technologies: [
-      "HTML5",
-      "CSS3",
-      "JavaScript (ES6)",
-      "CSS Variables",
-      "Font Awesome",
-      "Formspree"
-    ],
-    features: [
-      "Dual-theme (light & dark) with preference saved in local storage",
-      "Fully responsive layout for mobile, tablet, and desktop",
-      "Smooth scroll-based animations and section transitions",
-      "Typing effect in the hero section",
-      "Functional contact form integrated via Formspree",
-      "Interactive pixel grid and clean single-page navigation"
-    ],
-    image: "/images/projects/portfolio-v1/portfolio4.webp",
-    demoUrl: "https://techieujjwal.github.io/portfolio/",
-    githubUrl: "https://github.com/techieujjwal/portfolio",
-    category: "web"
+    domainLabel: "sync-verse01.vercel.app",
+    featured: true,
   },
   {
     id: "community-dashboard",
-    title: "Coders Circle Community Dashboard & Analytics Portal",
+    title: "Coders Circle — Community Dashboard",
+    shortTitle: "Community Dashboard",
+    category: "fullstack",
+    meta: "Analytics portal",
+    tagline: "A real-time analytics portal for a growing developer community.",
     description:
-      "Full-stack dashboard to monitor, analyze, and engage Coders Circle community members.",
-    longDescription:
-      "A dashboard built for Coders Circle to track member activity and growth. The dashboard surfaces key metrics like total members, active users, new joins, and interaction counts, along with charts for engagement trends and activity heatmaps. It also includes leaderboards for top contributors, an announcements panel, and real-time data updates using Supabase, making it a practical tool for managing a growing student community.",
+      "A full-stack dashboard built for Coders Circle to monitor, analyze and engage community members — tracking activity, growth, engagement trends and top contributors.",
+    architecture: [
+      "React dashboard backed by Node.js and Express REST APIs.",
+      "PostgreSQL and Supabase Realtime for live member activity and metrics.",
+      "Charting layer for engagement trends, growth and leaderboards.",
+    ],
+    contributions: [
+      "Built the KPI overview for members, active users and growth.",
+      "Added real-time activity updates with Supabase Realtime.",
+      "Designed leaderboards, announcements and engagement charts.",
+    ],
     technologies: [
       "TypeScript",
       "React",
       "Tailwind CSS",
       "Node.js",
-      "Express.js",
+      "Express",
       "PostgreSQL",
-      "Supabase",
       "Supabase Realtime",
-      "Chart.js / Recharts",
-      "REST APIs"
-    ],
-    features: [
-      "Dashboard overview with key community KPIs (members, activity, growth)",
-      "Interactive charts for engagement trends, member growth, and retention",
-      "Leaderboards highlighting most active and top-contributing members",
-      "Announcements panel for hackathons, events, and important updates",
-      "Real-time updates using Supabase Realtime without manual refresh",
-      "Architecture built for clubs, communities, and online forums"
+      "Recharts",
+      "REST APIs",
     ],
     image: "/images/projects/community-dashboard/community.webp",
-    demoUrl: "https://community-dashboard-beige.vercel.app/",
+    imageAlt: "Coders Circle community dashboard analytics preview",
+    demoUrl: "https://community-dashboard-beige.vercel.app",
+    demoLabel: "Live site",
     githubUrl: "https://github.com/techieujjwal/community-dashboard",
-    category: "web"
-  },
-  {
-    id: "student-result-analyzer",
-    title: "Student Result Analyzer | Python Marks Analysis Tool",
-    description:
-      "Beginner-friendly Python tool to manage and analyze student marks using CSV and pandas.",
-    longDescription:
-      "Student Result Analyzer is a Python mini-project that manages and analyzes student marks using CSV files. It provides utilities to add and view student records, compute statistics like averages, top scorers, and lowest scorers, and visualize marks using bar charts. Built using pandas and matplotlib, the project is designed as a beginner-friendly tool for data analysis.",
-    technologies: [
-      "Python",
-      "pandas",
-      "matplotlib",
-      "CSV (File-based Storage)"
-    ],
-    features: [
-      "Add and manage student mark records via a simple interface",
-      "View complete dataset directly from CSV",
-      "Analyze averages, toppers, and lowest scorers per subject",
-      "Plot subject-wise marks using bar charts with matplotlib",
-      "Search functionality by roll number",
-      "Extendable base for future features like GUI or PDF reports"
-    ],
-    image: "/images/student-result-analyzer/result.webp",
-    githubUrl: "https://github.com/techieujjwal/Student-result-analyzer",
-    category: "ai"
+    domainLabel: "community-dashboard-beige.vercel.app",
+    featured: true,
   },
   {
     id: "portfolio-v2",
-    title: "Portfolio 2.0",
+    title: "Developer Portfolio v2",
+    shortTitle: "Portfolio v2",
+    category: "web",
+    meta: "Personal site",
+    tagline: "A responsive, motion-led portfolio built with Next.js and TypeScript.",
     description:
-      "This website — a highly interactive, design-focused portfolio built with Next.js 15, Tailwind v4, and Framer Motion.",
-    longDescription:
-      "A complete overhaul of my first portfolio, shifting from a basic HTML/CSS design to a modern Next.js 15 stack. This project emphasizes performance, clean minimalism, complex asymmetric Bento Box grids, and seamless scroll-based animations powered by Framer Motion.",
+      "The second generation of my personal portfolio: a mobile-first, component-driven site with a dark editorial UI and Framer Motion interactions, deployed on Vercel.",
+    architecture: [
+      "Next.js App Router with TypeScript and Tailwind CSS.",
+      "Component-based sections for projects, skills, achievements and experience.",
+      "Vercel deployment with CI/CD workflows.",
+    ],
+    contributions: [
+      "Built responsive, mobile-first layouts adapted across screen sizes.",
+      "Implemented interaction and scroll transitions with Framer Motion.",
+      "Shipped to Vercel with a component-based architecture.",
+    ],
     technologies: [
-      "Next.js 15",
-      "React 19",
-      "Tailwind CSS v4",
+      "Next.js",
       "TypeScript",
+      "Tailwind CSS",
       "Framer Motion",
-      "Lenis Smooth Scroll"
+      "Vercel",
     ],
-    features: [
-      "Dynamic alternating dark backgrounds on scroll",
-      "Floating hover-revealed profile interactions",
-      "Asymmetric Bento Grid for achievements",
-      "Smooth infinite CSS marquee for skills",
-      "100% Type-safe modern architecture"
-    ],
-    image: "/images/projects/portfolio-v2.png",
-    demoUrl: "https://ujjwalshukla.com",
+    image: "/images/projects/portfolio-v2.webp",
+    imageAlt: "Developer Portfolio v2 dark interface preview",
+    demoUrl: "https://ujjwalportfolio2.vercel.app",
+    demoLabel: "Live site",
     githubUrl: "https://github.com/techieujjwal/portfolio2.0",
-    category: "web"
-  }
+    domainLabel: "ujjwalportfolio2.vercel.app",
+    featured: true,
+  },
+  {
+    id: "student-result-analyzer",
+    title: "Student Result Analyzer",
+    shortTitle: "Result Analyzer",
+    category: "data",
+    meta: "Python tool",
+    tagline: "Marks management and analysis with pandas and matplotlib.",
+    description:
+      "A Python tool that manages and analyzes student marks from CSV files — computing averages, top scorers and subject-wise performance with clear visualizations.",
+    architecture: [
+      "CSV file storage for student records.",
+      "pandas for record analysis and summary statistics.",
+      "matplotlib bar charts for subject-wise marks.",
+    ],
+    contributions: [
+      "Built record management and search by roll number.",
+      "Computed averages, top scorers and lowest scorers per subject.",
+      "Visualized subject-wise performance with matplotlib.",
+    ],
+    technologies: ["Python", "pandas", "matplotlib", "CSV"],
+    image: "/images/student-result-analyzer/result.webp",
+    imageAlt: "Student Result Analyzer chart preview",
+    githubUrl: "https://github.com/techieujjwal/Student-result-analyzer",
+    featured: false,
+  },
+  {
+    id: "portfolio-v1",
+    title: "Personal Portfolio v1",
+    shortTitle: "Portfolio v1",
+    category: "web",
+    meta: "HTML · CSS · JS",
+    tagline: "Where the whole thing started — built from scratch with vanilla web tech.",
+    description:
+      "My first personal portfolio, built with only HTML, CSS and JavaScript: a single-page site with theme toggling, smooth scrolling and a working contact form.",
+    architecture: [
+      "Static single-page site in semantic HTML, CSS and vanilla JavaScript.",
+      "CSS variables for theming with preference saved in local storage.",
+      "Formspree-powered contact form.",
+    ],
+    contributions: [
+      "Built a responsive layout for mobile, tablet and desktop.",
+      "Implemented theme toggling, typing effect and scroll transitions.",
+      "Added an interactive pixel grid and a functional contact form.",
+    ],
+    technologies: ["HTML5", "CSS3", "JavaScript", "Formspree"],
+    image: "/images/projects/portfolio-v1/portfolio4.webp",
+    imageAlt: "Personal Portfolio v1 preview",
+    demoUrl: "https://techieujjwal.github.io/portfolio/",
+    demoLabel: "Live site",
+    githubUrl: "https://github.com/techieujjwal/portfolio",
+    domainLabel: "techieujjwal.github.io/portfolio",
+    featured: false,
+  },
 ];
+
+export const featuredProjects = projects.filter((project) => project.featured);
