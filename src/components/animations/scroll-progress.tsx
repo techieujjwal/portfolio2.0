@@ -1,27 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 export function ScrollProgress() {
-    const [progress, setProgress] = useState(0);
+  const { scrollYProgress } = useScroll();
+  const reduced = useReducedMotion();
+  const smoothed = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (docHeight > 0) {
-                setProgress((scrollTop / docHeight) * 100);
-            }
-        };
-
-        window.addEventListener("scroll", handleScroll, { passive: true });
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
-
-    return (
-        <div
-            className="scroll-progress"
-            style={{ width: `${progress}%` }}
-        />
-    );
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="scroll-progress-bar"
+      style={{ scaleX: reduced ? scrollYProgress : smoothed }}
+    />
+  );
 }
