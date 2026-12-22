@@ -1,61 +1,75 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Home, ArrowLeft } from "lucide-react";
-import { StarsBackground } from "@/components/ui/stars-background";
+import { ArrowUpRight, Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { GoBackButton } from "@/components/common/go-back-button";
+
+const quickLinks = [
+  { label: "Selected work", href: "/#work" },
+  { label: "LeetCode", href: "/#leetcode" },
+  { label: "Experience", href: "/experience" },
+  { label: "All projects", href: "/projects" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/#contact" },
+];
 
 export default function NotFound() {
   return (
-    <div className="relative z-30 min-h-screen bg-black text-white flex items-center justify-center px-4 overflow-hidden">
-      <StarsBackground />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black pointer-events-none z-10" />
+    <div className="relative flex min-h-[88vh] items-center bg-background px-5 py-32 md:px-10 lg:px-14">
+      <div className="relative mx-auto w-full max-w-[1380px]">
+        <div className="flex flex-col-reverse justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">
+              404 — Page not found
+            </p>
+            <h1 className="mt-5 text-balance text-5xl font-bold leading-[0.96] tracking-[-0.05em] text-foreground sm:text-6xl md:text-7xl">
+              This route isn&apos;t{" "}
+              <span className="text-accent">here.</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
+              The page you requested doesn&apos;t exist, may have moved, or the
+              link might be outdated.
+            </p>
 
-      <div className="relative z-20 text-center space-y-8 max-w-lg">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
-          className="space-y-4"
-        >
-          <h1 className="text-[10rem] leading-none font-black text-white tracking-tighter opacity-10">
-            404
-          </h1>
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <h2 className="text-4xl font-bold tracking-tight text-white">Lost in Space</h2>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/">
+                  <Home className="h-4 w-4" />
+                  Back home
+                </Link>
+              </Button>
+              <GoBackButton />
+            </div>
           </div>
-        </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-zinc-400 font-light text-lg"
-        >
-          The page you&apos;re looking for doesn&apos;t exist, has been moved, or is currently drifting in the void.
-        </motion.p>
-        
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center pt-8"
-        >
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-black font-semibold hover:bg-zinc-200 transition-colors duration-300"
+          <p
+            aria-hidden="true"
+            className="select-none text-[28vw] font-bold leading-[0.78] tracking-[-0.06em] text-surface-3 sm:text-[18vw] lg:text-[14rem]"
           >
-            <Home className="h-4 w-4" />
-            Return Home
-          </Link>
-          <Link
-            href="/projects"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-colors duration-300"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            View Projects
-          </Link>
-        </motion.div>
+            404
+          </p>
+        </div>
+
+        <nav
+          aria-label="Useful links"
+          className="mt-16 border-t border-border pt-6"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-subtle">
+            Explore instead
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            {quickLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-accent"
+                >
+                  {link.label}
+                  <ArrowUpRight className="h-3.5 w-3.5 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </div>
   );
