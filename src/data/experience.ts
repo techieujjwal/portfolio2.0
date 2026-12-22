@@ -1,106 +1,105 @@
-export type Experience = {
+export type ExperienceType = "work" | "internship" | "ambassador" | "community";
+
+export interface Experience {
   id: string;
   company: string;
   role: string;
   duration: string;
   location: string;
+  type: ExperienceType;
+  current?: boolean;
   description: string;
   achievements: string[];
   technologies: string[];
-  type: string;
+}
+
+export const experienceTypeLabels: Record<ExperienceType, string> = {
+  work: "Full-time",
+  internship: "Internship",
+  ambassador: "Ambassador",
+  community: "Community",
 };
 
 export const experienceData: Experience[] = [
   {
+    id: "consultiquo",
+    company: "Consultiquo",
+    role: "ServiceNow Developer Associate",
+    duration: "Jul 2026 — Present",
+    location: "Delhi, India · Hybrid",
+    type: "work",
+    current: true,
+    description:
+      "Building workflow automation and integrations on ServiceNow as part of the Consultiquo team.",
+    achievements: [
+      "Build and maintain ServiceNow automations that shorten manual processes.",
+      "Work with APIs and integration workflows across ServiceNow.",
+      "Collaborate with the team on platform configuration and delivery.",
+    ],
+    technologies: ["ServiceNow", "Workflow Automation", "API Management"],
+  },
+  {
+    id: "coders-circle",
+    company: "Coders Circle",
+    role: "Co-Founder",
+    duration: "Aug 2025 — Present",
+    location: "Greater Noida, India",
+    type: "community",
+    current: true,
+    description:
+      "Co-founded a student-led tech community focused on coding culture, learning tracks and collaborative projects.",
+    achievements: [
+      "Designed learning tracks, coding bootcamps and project initiatives.",
+      "Delivered community events and mentorship for student developers.",
+      "Built a space for students to learn, build and ship together.",
+    ],
+    technologies: ["Community Building", "Mentorship", "Events", "Web Development"],
+  },
+  {
     id: "google-student-ambassador",
     company: "Google",
     role: "Student Ambassador",
-    duration: "Nov 2025 - Feb 2026",
+    duration: "Nov 2025 — Feb 2026",
     location: "Delhi, India · Remote",
+    type: "ambassador",
     description:
-      "Working as a Student Ambassador helping students explore AI tools, providing technical guidance, and building student-focused learning initiatives.",
+      "Selected as a Google Student Ambassador to help students explore AI tools and build with Google technologies.",
     achievements: [
-      "Hosted AI workshops and student learning sessions",
-      "Guided students in using Gemini and Google AI tools",
-      "Built strong networking and mentorship environment",
-      "Enhanced communication and leadership capabilities",
-      "Helped students gain knowledge about ai and its usage in daily life "
+      "Hosted AI workshops and student learning sessions.",
+      "Guided students in using Gemini and Google AI tools.",
+      "Built a mentorship and peer-learning environment on campus.",
     ],
-    technologies: [
-      "Public Speaking",
-      "Community Engagement",
-      "AI Tools",
-      "Leadership"
-    ],
-    type: "part-time"
+    technologies: ["AI Tools", "Gemini API", "Public Speaking", "Community"],
   },
-  {
-    id: "Service now associate developer",
-    company: "CONSULTIQUO",
-    role: "ASSOCIATE DEVELOPER",
-    duration: "july 2026 - present",
-    location: "Delhi, India · hybrid",
-    description:
-      "Working as associate developer at consultiquo on the service now language and creating various automations and working with the team ",
-    achievements: [
-      "created multiple automations on process shortening ",
-      "got hands on experience on service now ",
-      "Helped students gain knowledge about ai and its usage in daily life "
-    ],
-    technologies: [
-      "Servicenow",
-      "automation",
-      "Api management"
-    ],
-    type: "Internship"
-  },
-
   {
     id: "ibm-ai-intern",
     company: "IBM",
     role: "Artificial Intelligence Intern",
-    duration: "Aug 2025 - Sep 2025",
+    duration: "Aug 2025 — Sep 2025",
     location: "Delhi, India · Remote",
+    type: "internship",
     description:
-      "Completed a 6-week Virtual Internship in Artificial Intelligence under IBM's Future Skills Program (PBEL), focused on AI fundamentals and real-world applications.",
+      "Artificial Intelligence Intern under the IBM Future Skills Program, working across the AI/ML workflow.",
     achievements: [
-      "Gained hands-on experience in Artificial Intelligence fundamentals",
-      "Worked on Machine Learning workflows and data preprocessing",
-      "Applied AI concepts to solve real-world problem statements",
-      "Built strong foundations in AI and analytics"
-      
+      "Completed an AI/ML internship covering data preprocessing, model building and model evaluation workflows.",
+      "Applied machine learning algorithms to datasets for analysis and insight generation.",
     ],
-    technologies: [
-      "Artificial Intelligence",
-      "Machine Learning",
-      "Data Preprocessing",
-      "Data Analytics"
-    ],
-    type: "internship"
+    technologies: ["Python", "Machine Learning", "Data Preprocessing", "Model Evaluation"],
   },
   {
-    id: "makeintern-app-intern",
+    id: "makeintern",
     company: "MakeIntern",
     role: "App Development Intern",
     duration: "Jul 2025",
-    location: "West Delhi, Delhi, India · Remote",
+    location: "West Delhi, India · Remote",
+    type: "internship",
     description:
-      "Worked as an App Development Intern focusing on UI/UX design and mobile application user flow for real-world projects.",
+      "Worked on UI/UX and mobile application flows for real-world projects in a one-month internship program.",
     achievements: [
-      "Designed and improved UI/UX for mobile application prototypes",
-      "Worked on app structure and user flow under live project environment",
-      "Collaborated with SkillUpgrad, MakeIntern, and NSDC on design tasks",
-      "Delivered a functional prototype within a one-month internship program"
+      "Designed and improved UI/UX for mobile application prototypes.",
+      "Worked on app structure and user flow in a live project environment.",
+      "Delivered a functional prototype within the one-month program.",
     ],
-    technologies: [
-      "UI/UX Design",
-      "App Prototyping",
-      "Mobile App Design",
-      "Figma"
-    ],
-    type: "internship"
+    technologies: ["UI/UX Design", "App Prototyping", "Mobile App Design"],
   },
-
-  
-  
 ];
