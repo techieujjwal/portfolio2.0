@@ -1,46 +1,77 @@
 export interface Skill {
   name: string;
-  level: number;
-  icon?: string;
 }
 
 export interface SkillCategory {
+  id: string;
   title: string;
-  icon: string;
+  description: string;
   skills: Skill[];
 }
 
 export const skillsData: SkillCategory[] = [
   {
+    id: "languages",
     title: "Programming Languages",
-    icon: "💻",
+    description:
+      "Core languages I use across full-stack applications, systems coursework, and data scripts.",
     skills: [
-      { name: "JavaScript", level: 90 },
-      { name: "TypeScript", level: 85 },
-      { name: "python", level: 88 },
-      { name: "Java", level: 85 },
-      { name: "C++", level: 80 },
-      { name: "SQL", level: 85 }
-    ]
+      { name: "Python" },
+      { name: "C" },
+      { name: "JavaScript" },
+      { name: "TypeScript" },
+      { name: "SQL" },
+      { name: "C++" },
+    ],
   },
   {
-    title: "Full Stack Development",
-    icon: "🎨",
+    id: "frontend",
+    title: "Frontend Development",
+    description:
+      "Component systems, responsive typography, and restrained motion for fast web interfaces.",
     skills: [
-      { name: "React.js", level: 90 },
-      { name: "Next.js", level: 85 },
-      { name: "Tailwind CSS", level: 88 },
-      { name: "Three.js", level: 75 },
-      { name: "React.js", level: 80 }
-    ]
+      { name: "HTML" },
+      { name: "CSS" },
+      { name: "React" },
+      { name: "Next.js" },
+      { name: "Tailwind CSS" },
+      { name: "Framer Motion" },
+    ],
   },
   {
-    title: "Backend & Databases",
-    icon: "⚙️",
+    id: "backend",
+    title: "Backend & Database",
+    description:
+      "Relational modeling, authentication, and persistence layers behind the interface.",
     skills: [
-      { name: "SupaBase", level: 74 },
-      { name: "MYSQL", level: 85 },
-      { name: "Firebase", level: 90 }
-    ]
+      { name: "PostgreSQL" },
+      { name: "Supabase" },
+      { name: "MySQL" },
+    ],
+  },
+  {
+    id: "tools",
+    title: "Tools & Platforms",
+    description:
+      "Version control, cloud deployment, and enterprise workflow platforms used in daily delivery.",
+    skills: [
+      { name: "Git" },
+      { name: "GitHub" },
+      { name: "Vercel" },
+      { name: "ServiceNow" },
+      { name: "Microsoft Azure" },
+    ],
+  },
+  {
+    id: "ai-data",
+    title: "AI & Data",
+    description:
+      "Generative AI integration, data manipulation, and analytical visualization.",
+    skills: [
+      { name: "Gemini API" },
+      { name: "Pandas" },
+      { name: "Matplotlib" },
+      { name: "Power BI" },
+    ],
   },
 ];
