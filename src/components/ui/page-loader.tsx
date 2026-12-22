@@ -1,29 +1,22 @@
-"use client";
-
-import { motion } from "framer-motion";
-
 export function PageLoader() {
   return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background"
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[70vh] items-center justify-center bg-background"
     >
       <div className="flex flex-col items-center gap-4">
-        <motion.div
-          animate={{
-            rotate: 360,
-          }}
-          transition={{
-            duration: 1,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          className="h-12 w-12 rounded-full border-4 border-primary border-t-transparent"
-        />
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="relative flex h-11 w-11 items-center justify-center">
+          <span className="absolute inset-0 rounded-md border border-border-strong" />
+          <span className="absolute inset-0 animate-spin-slow rounded-md border-t-2 border-accent" />
+          <span className="font-mono text-[10px] font-bold tracking-tight text-accent">
+            US
+          </span>
+        </div>
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          Loading
+        </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
