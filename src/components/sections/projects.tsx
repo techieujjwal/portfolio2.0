@@ -1,172 +1,317 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { projects } from "@/data/projects";
-import { ExternalLink, Github, Smartphone, Globe, Link2, Brain } from "lucide-react";
-import { StarsBackground } from "@/components/ui/stars-background";
-import { GsapText } from "@/components/animations";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Github } from "lucide-react";
+import {
+  projectCategories,
+  projects,
+  type Project,
+  type ProjectCategory,
+} from "@/data/projects";
+import { Reveal } from "@/components/animations/reveal";
+import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { EASE_OUT_EXPO } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-const categoryIcons: Record<string, React.ReactNode> = {
-  mobile: <Smartphone className="h-4 w-4" />,
-  web: <Globe className="h-4 w-4" />,
-  blockchain: <Link2 className="h-4 w-4" />,
-  ai: <Brain className="h-4 w-4" />,
-};
-
-export function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-
-  const filteredProjects = selectedCategory === "all"
-    ? projects
-    : projects.filter(project => project.category === selectedCategory);
-
-  const categories = [
-    { value: "all", label: "All Projects" },
-    { value: "mobile", label: "Mobile" },
-    { value: "web", label: "Web" },
-    { value: "blockchain", label: "Blockchain" },
-    { value: "ai", label: "AI" },
-  ];
-
+function ProjectDetails({
+  project,
+  twoColumns = false,
+}: {
+  project: Project;
+  twoColumns?: boolean;
+}) {
   return (
-    <section className="relative z-30 min-h-screen bg-black text-white py-32 rounded-t-[2.5rem] mt-[-2rem] overflow-hidden">
-      <StarsBackground />
-      <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black via-black/80 to-transparent pointer-events-none z-10" />
+    <div className={cn("grid gap-4", twoColumns && "pb-2 md:grid-cols-2 md:gap-6")}>
+      <div>
+        <h4 className="font-mono text-[9px] uppercase tracking-[0.2em] text-subtle">
+          Architecture
+        </h4>
+        <ul className="mt-2 space-y-1.5">
+          {project.architecture.map((item) => (
+            <li
+              key={item}
+              className="flex gap-2 text-xs leading-relaxed text-muted-foreground"
+            >
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-accent" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h4 className="font-mono text-[9px] uppercase tracking-[0.2em] text-subtle">
+          Key contributions
+        </h4>
+        <ul className="mt-2 space-y-1.5">
+          {project.contributions.map((item) => (
+            <li
+              key={item}
+              className="flex gap-2 text-xs leading-relaxed text-muted-foreground"
+            >
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-border-strong" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
-      <div className="container mx-auto px-4 max-w-6xl relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+function ProjectCard({
+  project,
+  index,
+  featuredSpan,
+}: {
+  project: Project;
+  index: number;
+  featuredSpan: boolean;
+}) {
+  return (
+    <Reveal
+      delay={Math.min(index * 0.04, 0.2)}
+      className={cn("h-full", featuredSpan && "md:col-span-2")}
+    >
+      <article
+        className={cn(
+          "group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-surface transition-colors duration-200 hover:border-accent",
+          featuredSpan && "md:grid md:grid-cols-12 md:items-center"
+        )}
+      >
+        <div
+          className={cn(
+            "relative aspect-[2/1] overflow-hidden border-b border-border bg-surface-2",
+            featuredSpan && "md:col-span-7 md:self-start md:border-b-0 md:border-r"
+          )}
+          data-cursor-label={project.demoUrl ? "View" : "Code"}
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.25em] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-            <span className="font-mono text-white">Portfolio</span>
+          <Link
+            href={project.demoUrl ?? project.githubUrl ?? "#"}
+            target={project.demoUrl || project.githubUrl ? "_blank" : undefined}
+            rel={
+              project.demoUrl || project.githubUrl
+                ? "noopener noreferrer"
+                : undefined
+            }
+            aria-label={`Open ${project.shortTitle}`}
+            className="block h-full w-full"
+          >
+            <Image
+              src={project.image}
+              alt={project.imageAlt}
+              fill
+              sizes={
+                featuredSpan
+                  ? "(max-width: 768px) 100vw, 58vw"
+                  : "(max-width: 768px) 100vw, 45vw"
+              }
+              className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            />
+          </Link>
+
+          <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-sm border border-border-strong bg-background text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-1 flex-col p-6",
+            featuredSpan && "md:col-span-5 md:p-8"
+          )}
+        >
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
+            <span className="text-accent">
+              {String(index + 1).padStart(2, "0")} · {project.meta}
+            </span>
+            <span>{project.category}</span>
+          </div>
+          <h2 className="mt-3 text-xl font-semibold leading-snug tracking-[-0.025em] text-foreground md:text-2xl">
+            {project.title}
+          </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+            {project.description}
+          </p>
+
+          <p className="mt-4 font-mono text-[10px] leading-relaxed text-subtle">
+            {project.technologies.join(" · ")}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+            <Button asChild size="sm" className="min-h-11 rounded-full sm:min-h-9">
+              <Link href={`/projects/${project.id}`}>
+                Case study
+              </Link>
+            </Button>
+            {project.demoUrl ? (
+              <Button asChild variant="secondary" size="sm" className="min-h-11 rounded-full sm:min-h-9">
+                <Link
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {project.demoLabel ?? "Live"}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            ) : null}
+            {project.githubUrl ? (
+              <Button asChild variant="secondary" size="sm" className="min-h-11 rounded-full sm:min-h-9">
+                <Link
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Code
+                </Link>
+              </Button>
+            ) : null}
           </div>
 
-          <GsapText 
-            text="Featured Projects" 
-            className="text-5xl md:text-7xl font-black uppercase tracking-tight text-white mb-6 justify-center"
-          />
-          <p className="text-white text-lg font-light max-w-2xl mx-auto">
-            Here&apos;s what I&apos;ve been working on — from web apps to data tools.
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-3 mb-16"
-        >
-          {categories.map((category) => (
-            <button
-              key={category.value}
-              onClick={() => setSelectedCategory(category.value)}
-              className={`px-5 py-2 rounded-full text-xs uppercase tracking-widest font-mono transition-all duration-300 ${
-                selectedCategory === category.value
-                  ? "bg-white text-black font-bold"
-                  : "bg-white/5 text-white border border-white/10 hover:bg-white/10"
-              }`}
-            >
-              {category.label}
-            </button>
-          ))}
-        </motion.div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedCategory}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ delay: index * 0.1, duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-                className="group relative flex flex-col rounded-3xl bg-[#0A0A0A] border border-white/5 overflow-hidden hover:border-white/20 transition-all duration-700"
+          {!featuredSpan ? (
+            <Accordion type="single" collapsible className="mt-4">
+              <AccordionItem
+                value={project.id}
+                className="border-t border-border pt-2.5"
               >
-                <div className="relative h-64 overflow-hidden bg-black/50 border-b border-white/5">
-                  <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  <div className="absolute top-4 left-4">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/10 text-[10px] uppercase tracking-widest text-white font-mono">
-                      {categoryIcons[project.category]}
-                      {project.category}
-                    </span>
-                  </div>
-                </div>
-                
-                <div className="p-8 flex-1 flex flex-col relative z-10">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-                  <h3 className="text-xl font-bold tracking-tight text-white mb-3 group-hover:translate-x-1 transition-transform duration-500">
-                    {project.title}
-                  </h3>
-                  <p className="text-white text-sm font-light leading-relaxed mb-6 flex-1">
-                    {project.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {project.technologies.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-1 text-[10px] font-mono tracking-wider uppercase rounded-sm bg-white/5 text-white border border-white/5"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {project.technologies.length > 4 && (
-                      <span className="px-2 py-1 text-[10px] font-mono tracking-wider rounded-sm bg-white/5 text-white border border-white/5">
-                        +{project.technologies.length - 4}
-                      </span>
-                    )}
-                  </div>
-                  
-                  <div className="flex items-center gap-4 mt-auto pt-4 border-t border-white/10">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-xs font-mono tracking-wider text-white hover:text-zinc-400 transition-colors"
-                      >
-                        <Github className="h-4 w-4" />
-                        Code
-                      </a>
-                    )}
-                    {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-xs font-mono tracking-wider text-white hover:text-zinc-400 transition-colors"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                        Live
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+                <AccordionTrigger className="w-full justify-between py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+                  Details
+                </AccordionTrigger>
+                <AccordionContent className="pt-3">
+                  <ProjectDetails project={project} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          ) : null}
+        </div>
+
+        {featuredSpan ? (
+          <div className="border-t border-border px-6 py-3 md:col-span-12 md:px-8">
+            <Accordion type="single" collapsible>
+              <AccordionItem value={project.id} className="border-0">
+                <AccordionTrigger className="w-full justify-between py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+                  Details
+                </AccordionTrigger>
+                <AccordionContent className="pt-4">
+                  <ProjectDetails project={project} twoColumns />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        ) : null}
+      </article>
+    </Reveal>
+  );
+}
+
+export function Projects() {
+  const [category, setCategory] = useState<"all" | ProjectCategory>("all");
+  const reduced = useReducedMotion();
+
+  const filtered = useMemo(
+    () =>
+      category === "all"
+        ? projects
+        : projects.filter((project) => project.category === category),
+    [category]
+  );
+
+  return (
+    <section className="relative bg-background pb-24 pt-28 md:pb-32 md:pt-32">
+      <div className="mx-auto max-w-[1380px] px-5 md:px-10 lg:px-14">
+        <div className="max-w-3xl">
+          <span className="eyebrow">
+            <span className="eyebrow-dot" />
+            Projects
+          </span>
+          <motion.h1
+            initial={reduced ? false : { y: 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="mt-5 text-4xl font-bold tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl"
+          >
+            Selected <span className="text-accent">work.</span>
+          </motion.h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            AI platforms, full-stack dashboards and data tools — with the
+            architecture, stack and contributions behind each build.
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Filter projects by category"
+          className="mt-10 flex flex-wrap gap-2 border-b border-border pb-4"
+        >
+          {projectCategories.map((item) => {
+            const active = item.value === category;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setCategory(item.value)}
+                aria-pressed={active}
+                className={cn(
+                  "relative rounded-sm px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  active
+                    ? "bg-accent font-bold text-accent-foreground"
+                    : "border border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-10">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={category}
+              initial={reduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              className="grid gap-6 md:grid-cols-2"
+            >
+              {filtered.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  featuredSpan={category === "all" && index === 0}
+                />
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <Reveal className="mt-14 flex flex-wrap items-center gap-4 border-t border-border pt-8">
+          <p className="text-sm text-muted-foreground">
+            Looking for the short version?
+          </p>
+          <Button asChild size="sm">
+            <a href="/resume/resume.pdf" download="Ujjwal-Shukla-Resume.pdf">
+              Download resume
+            </a>
+          </Button>
+          <Link
+            href="/#work"
+            className="link-underline text-xs text-muted-foreground hover:text-foreground"
+          >
+            Back to featured work
+          </Link>
+        </Reveal>
       </div>
     </section>
   );
