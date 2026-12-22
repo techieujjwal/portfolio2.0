@@ -1,12 +1,10 @@
-// Global TypeScript type definitions
+import type { ReactNode } from "react";
 
-// Re-export all data types
-export * from '@/data/projects';
-export * from '@/data/skills';
-export * from '@/data/experience';
-export * from '@/data/achievements';
+export * from "@/data/projects";
+export * from "@/data/skills";
+export * from "@/data/experience";
+export * from "@/data/achievements";
 
-// Common types
 export interface SectionProps {
   className?: string;
 }
@@ -17,12 +15,41 @@ export interface AnimationProps {
   once?: boolean;
 }
 
-// Theme types
-export type Theme = 'light' | 'dark';
+export type Theme = "dark";
 
-// Navigation types
 export interface NavItem {
   label: string;
   href: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
+}
+
+export interface LeetCodeDifficultyStat {
+  solved: number;
+  submissions: number;
+}
+
+export interface LeetCodeCalendar {
+  year: number;
+  activeDays: number;
+  streak: number;
+  maxStreak: number;
+  submissions: number;
+  days: Record<string, number>;
+}
+
+export interface LeetCodeData {
+  username: string;
+  profileUrl: string;
+  ranking: number | null;
+  totalSolved: number;
+  totalSubmissions: number;
+  difficulty: {
+    easy: LeetCodeDifficultyStat;
+    medium: LeetCodeDifficultyStat;
+    hard: LeetCodeDifficultyStat;
+  };
+  activeYears: number[];
+  year: number;
+  calendar: LeetCodeCalendar;
+  badge: { name: string; icon: string } | null;
 }
